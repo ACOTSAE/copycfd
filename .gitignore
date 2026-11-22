@@ -1,0 +1,18 @@
+# Python test cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Test output
+/tests/report.txt
+/tests/results.json
+/tests/*.log
+
+# Editor and OS files
+*~
+*.swp
+*.swo
+.DS_Store
+
+# Local build/package artifacts
+/dist/
