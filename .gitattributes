@@ -1,0 +1,2 @@
+# Just some test code, but it has too many lines, which confused Linguist.
+tests/** linguist-detectable=false
