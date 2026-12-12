@@ -4,20 +4,20 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# copycfd - copy the current file and directory paths to the clipboard.
+# cpfd - copy the current file and directory paths to the clipboard.
 
-VERSION     ?= 1.0
+VERSION     ?= 2.0
 
 PREFIX      ?= /usr/local
 BINDIR      ?= $(PREFIX)/bin
 DATADIR     ?= $(PREFIX)/share
-PLUGINDIR   ?= $(DATADIR)/copycfd
+PLUGINDIR   ?= $(DATADIR)/cpfd
 
 DESTDIR     ?=
 INSTALL     ?= install
 PYTHON      ?= python3
 
-plugin       := copycfd.sh
+plugin       := cpfd.sh
 python_tests := tests/run-tests.py
 shell_tests  := tests/run-standalone.sh
 
@@ -33,11 +33,11 @@ test: check
 
 install: $(plugin)
 	$(INSTALL) -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(PLUGINDIR)
-	$(INSTALL) -m 755 $(plugin) $(DESTDIR)$(BINDIR)/copycfd
+	$(INSTALL) -m 755 $(plugin) $(DESTDIR)$(BINDIR)/cpfd
 	$(INSTALL) -m 644 $(plugin) $(DESTDIR)$(PLUGINDIR)/$(plugin)
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/copycfd
+	rm -f $(DESTDIR)$(BINDIR)/cpfd
 	rm -f $(DESTDIR)$(PLUGINDIR)/$(plugin)
 	-rmdir $(DESTDIR)$(PLUGINDIR) 2>/dev/null
 
@@ -46,7 +46,7 @@ clean:
 
 help:
 	@printf '%s\n' \
-	    'copycfd $(VERSION) - copy the current file and directory paths to the clipboard' \
+	    'cpfd $(VERSION) - copy the current file and directory paths to the clipboard' \
 	    '' \
 	    'Usage:' \
 	    '  make [TARGET] [VARIABLE=VALUE ...]' \
@@ -65,8 +65,8 @@ help:
 	    '  test           Alias for check.' \
 	    '' \
 	    '  install        Install the standalone command and the sourceable plugin:' \
-	    '                   $$(BINDIR)/copycfd' \
-	    '                   $$(PLUGINDIR)/copycfd.sh' \
+	    '                   $$(BINDIR)/cpfd' \
+	    '                   $$(PLUGINDIR)/cpfd.sh' \
 	    '' \
 	    '  uninstall      Remove the two installed files. PLUGINDIR is removed only' \
 	    '                 if empty; shared directories such as $$(PREFIX)/bin are' \
@@ -77,30 +77,30 @@ help:
 	    '  help           Show this help.' \
 	    '' \
 	    'Install variables (override on the make command line):' \
-	    '  VERSION        project version                     default: 1.0' \
+	    '  VERSION        project version                     default: 2.0' \
 	    '  PREFIX         installation prefix                 default: /usr/local' \
 	    '  BINDIR         standalone command directory        default: $$(PREFIX)/bin' \
 	    '  DATADIR        shared data directory               default: $$(PREFIX)/share' \
-	    '  PLUGINDIR      sourceable plugin directory         default: $$(DATADIR)/copycfd' \
+	    '  PLUGINDIR      sourceable plugin directory         default: $$(DATADIR)/cpfd' \
 	    '  DESTDIR        staging root for packaging          default: empty' \
 	    '  INSTALL        install(1) command                  default: install' \
 	    '  PYTHON         Python 3 interpreter for tests      default: python3' \
 	    '' \
 	    'With the current settings:' \
-	    '  command:  $(BINDIR)/copycfd' \
-	    '  plugin:   $(PLUGINDIR)/copycfd.sh' \
+	    '  command:  $(BINDIR)/cpfd' \
+	    '  plugin:   $(PLUGINDIR)/cpfd.sh' \
 	    '' \
 	    'Examples:' \
 	    '  make check' \
 	    '  make check PYTHON=/usr/bin/python3' \
 	    '  make install PREFIX="$$HOME/.local"' \
-	    '  make install DESTDIR=/tmp/copycfd-pkg PREFIX=/usr' \
+	    '  make install DESTDIR=/tmp/cpfd-pkg PREFIX=/usr' \
 	    '  make uninstall PREFIX="$$HOME/.local"' \
 	    '' \
 	    'After installation:' \
-	    '  copycfd a.txt src/                  # standalone command' \
-	    '  copycfd -f a.txt                    # text/uri-list (file:// URIs)' \
-	    '  source ~/.local/share/copycfd/copycfd.sh' \
-	    '  copycfd -h                          # full command help' \
+	    '  cpfd a.txt src/                  # standalone command' \
+	    '  cpfd -f a.txt                    # text/uri-list (file:// URIs)' \
+	    '  source ~/.local/share/cpfd/cpfd.sh' \
+	    '  cpfd -h                          # full command help' \
 	    '' \
 	    'License: MPL-2.0 (see LICENSE).'

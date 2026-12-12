@@ -1,12 +1,15 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 
-# copycfd
+# cpfd
 
 **English** | [简体中文](README.zh-CN.md)
 
-`copycfd` copies the current file and directory paths to the clipboard. It is
+`cpfd` copies the current file and directory paths to the clipboard. It is
 a single shell plugin for bash and zsh, and also works as a standalone
-command. Current release: **1.0**.
+command. Current release: **2.0**.
+
+> **Version 2.0:** the command and install paths were renamed from `copycfd`
+> to `cpfd`, and `COPYCFD_CLIPBOARD_METHOD` became `CPFD_CLIPBOARD_METHOD`.
 
 ## Requirements
 
@@ -16,7 +19,7 @@ command. Current release: **1.0**.
 - Python 3.8+ for the test suite only
 
 The backend is selected automatically in this order: xclip, xsel, tmux,
-wl-copy. Set `COPYCFD_CLIPBOARD_METHOD` to `xcc`, `xsc`, `tmux`, or `wlc`
+wl-copy. Set `CPFD_CLIPBOARD_METHOD` to `xcc`, `xsc`, `tmux`, or `wlc`
 before sourcing/executing to force one.
 
 ## Build and install
@@ -29,8 +32,8 @@ make install PREFIX="$HOME/.local"
 
 `make install` installs:
 
-- `$(PREFIX)/bin/copycfd` (standalone command)
-- `$(PREFIX)/share/copycfd/copycfd.sh` (sourceable plugin)
+- `$(PREFIX)/bin/cpfd` (standalone command)
+- `$(PREFIX)/share/cpfd/cpfd.sh` (sourceable plugin)
 
 `DESTDIR` is honoured for packaging.
 
@@ -39,8 +42,8 @@ make install PREFIX="$HOME/.local"
 ### As a command
 
 ```sh
-copycfd a.txt src/
-copycfd -f a.txt
+cpfd a.txt src/
+cpfd -f a.txt
 ```
 
 ### Sourced from bash or zsh
@@ -48,41 +51,41 @@ copycfd -f a.txt
 Add this to `~/.bashrc` or `~/.zshrc`:
 
 ```sh
-source "$HOME/.local/share/copycfd/copycfd.sh"
+source "$HOME/.local/share/cpfd/cpfd.sh"
 ```
 
 for a user install, or:
 
 ```sh
-source /usr/local/share/copycfd/copycfd.sh
+source /usr/local/share/cpfd/cpfd.sh
 ```
 
-for a system install. Sourcing defines the `copycfd` function; it does not
+for a system install. Sourcing defines the `cpfd` function; it does not
 read arguments or touch the clipboard.
 
 You can also source the standalone file directly:
 
 ```sh
-source "$(command -v copycfd)"
+source "$(command -v cpfd)"
 ```
 
 ## Usage
 
 ```sh
-copycfd                     # copy $PWD
-copycfd FILE...             # copy the absolute path of each existing FILE
-copycfd -p FILE...          # also copy $PWD
-copycfd -v FILE...          # report missing files on stderr
-copycfd -e FILE...          # fail on the first missing file; clipboard untouched
-copycfd -x FILE...          # also print the copied content on stdout
-copycfd -l FILE...          # one clipboard item per path (best effort; unreliable)
-copycfd -D MS FILE...       # delay between -l writes in milliseconds (default 50)
-copycfd -0 FILE...          # NUL-terminate every copied path
-copycfd -L FILE...          # newline-terminate every copied path
-copycfd -f FILE...          # write a text/uri-list (file:// URIs)
-command | copycfd -         # read literal file names from stdin, one per line
-copycfd -h                  # show help
-copycfd -- -e               # treat -e as a file name
+cpfd                     # copy $PWD
+cpfd FILE...             # copy the absolute path of each existing FILE
+cpfd -p FILE...          # also copy $PWD
+cpfd -v FILE...          # report missing files on stderr
+cpfd -e FILE...          # fail on the first missing file; clipboard untouched
+cpfd -x FILE...          # also print the copied content on stdout
+cpfd -l FILE...          # one clipboard item per path (best effort; unreliable)
+cpfd -D MS FILE...       # delay between -l writes in milliseconds (default 50)
+cpfd -0 FILE...          # NUL-terminate every copied path
+cpfd -L FILE...          # newline-terminate every copied path
+cpfd -f FILE...          # write a text/uri-list (file:// URIs)
+command | cpfd -         # read literal file names from stdin, one per line
+cpfd -h                  # show help
+cpfd -- -e               # treat -e as a file name
 ```
 
 Missing files are skipped by default. `-e` validates all names before writing
@@ -137,7 +140,7 @@ copycfd/
 ├── Makefile
 ├── README.md
 ├── README.zh-CN.md
-├── copycfd.sh
+├── cpfd.sh
 └── tests/
     ├── run-standalone.sh
     └── run-tests.py
@@ -145,7 +148,7 @@ copycfd/
 
 ## License
 
-copycfd is licensed under the Mozilla Public License 2.0 (MPL-2.0).
+cpfd is licensed under the Mozilla Public License 2.0 (MPL-2.0).
 
 The full license text is in [LICENSE](LICENSE). The template was obtained
 from the [SPDX License List](https://spdx.org/licenses/MPL-2.0.html).

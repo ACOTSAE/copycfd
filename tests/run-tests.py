@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated contract tests for ../copycfd.sh.
+"""Isolated contract tests for ../cpfd.sh.
 
 Every clipboard backend is a fake executable in a private temporary directory;
 the shells are started with `env -i` and PATH contains only the fake bin
@@ -27,8 +27,8 @@ from typing import Callable, Optional
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.realpath(__file__))
-PLUGIN = os.path.normpath(os.path.join(ROOT, "..", "copycfd.sh"))
-WORK = tempfile.mkdtemp(prefix="copycfd-unit-")
+PLUGIN = os.path.normpath(os.path.join(ROOT, "..", "cpfd.sh"))
+WORK = tempfile.mkdtemp(prefix="cpfd-unit-")
 BIN = os.path.join(WORK, "bin")
 BINS = os.path.join(WORK, "bins")
 CAPS = os.path.join(WORK, "captures")
@@ -362,7 +362,7 @@ def run_case(t: Test, shell_name: str, shell_path: str) -> Result:
     if t.display is not None:
         pairs.append(("DISPLAY", t.display))
     if t.method is not None:
-        pairs.append(("COPYCFD_CLIPBOARD_METHOD", t.method))
+        pairs.append(("CPFD_CLIPBOARD_METHOD", t.method))
     for k, v in t.env_extra.items():
         pairs.append((k, v))
 
@@ -508,44 +508,44 @@ def joined(paths: list[str], sep: bytes = b"\n", trailing: bool = False) -> byte
 
 add(
     "basic/noargs",
-    "copycfd",
+    "cpfd",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(BASIC))),
     cwd=BASIC,
 )
 
 add(
     "basic/one-file",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A))),
 )
 
 add(
     "basic/multiple-files",
-    "copycfd a.txt b.txt",
+    "cpfd a.txt b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([A, B]))),
 )
 
 add(
     "basic/dir-and-symlink",
-    "copycfd dir1 link_to_a",
+    "cpfd dir1 link_to_a",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([DIR1, A]))),
 )
 
 add(
     "basic/relative-normalize",
-    "copycfd ./dir1/../a.txt",
+    "cpfd ./dir1/../a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A))),
 )
 
 add(
     "basic/missing-silent",
-    "copycfd a.txt ghost-one ghost-two",
+    "cpfd a.txt ghost-one ghost-two",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A))),
 )
 
 add(
     "basic/missing-verbose",
-    "copycfd -v ghost-one ghost-two a.txt",
+    "cpfd -v ghost-one ghost-two a.txt",
     lambda c: (
         expect(c, 0, b"", None),
         check_missing(c, ["ghost-one", "ghost-two"]),
@@ -555,31 +555,31 @@ add(
 
 add(
     "basic/missing-e-mid",
-    "copycfd -e a.txt ghost-one b.txt",
+    "cpfd -e a.txt ghost-one b.txt",
     lambda c: (expect(c, 1, b"", b""), c.calls([])),
 )
 
 add(
     "basic/missing-e-first",
-    "copycfd -e ghost-one a.txt",
+    "cpfd -e ghost-one a.txt",
     lambda c: (expect(c, 1, b"", b""), c.calls([])),
 )
 
 add(
     "basic/all-missing",
-    "copycfd ghost-one ghost-two",
+    "cpfd ghost-one ghost-two",
     lambda c: (expect(c, 0, b"", b""), c.calls([])),
 )
 
 add(
     "basic/x-one",
-    "copycfd -x a.txt",
+    "cpfd -x a.txt",
     lambda c: (expect(c, 0, fb(A) + b"\n", b""), xclip_text(c, fb(A))),
 )
 
 add(
     "basic/x-multiple",
-    "copycfd -x a.txt b.txt",
+    "cpfd -x a.txt b.txt",
     lambda c: (
         expect(c, 0, joined([A, B], trailing=True), b""),
         xclip_text(c, joined([A, B])),
@@ -588,13 +588,13 @@ add(
 
 add(
     "basic/x-noargs",
-    "copycfd -x",
+    "cpfd -x",
     lambda c: (expect(c, 0, fb(BASIC) + b"\n", b""), xclip_text(c, fb(BASIC))),
 )
 
 add(
     "basic/list-text",
-    "copycfd -l a.txt b.txt",
+    "cpfd -l a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -608,7 +608,7 @@ add(
 
 add(
     "basic/list-nul",
-    "copycfd -l -0 a.txt b.txt",
+    "cpfd -l -0 a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -622,7 +622,7 @@ add(
 
 add(
     "basic/list-line",
-    "copycfd -l -L a.txt b.txt",
+    "cpfd -l -L a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -636,7 +636,7 @@ add(
 
 add(
     "basic/list-delay-attached",
-    "copycfd -D50 -l a.txt b.txt",
+    "cpfd -D50 -l a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -651,7 +651,7 @@ add(
 
 add(
     "basic/list-delay-separate",
-    "copycfd -D 50 -l a.txt b.txt",
+    "cpfd -D 50 -l a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -666,7 +666,7 @@ add(
 
 add(
     "basic/list-delay-zero",
-    "copycfd -D0 -l a.txt b.txt",
+    "cpfd -D0 -l a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -681,7 +681,7 @@ add(
 
 add(
     "basic/list-delay-after-file",
-    "copycfd a.txt -D50 -l b.txt",
+    "cpfd a.txt -D50 -l b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -696,7 +696,7 @@ add(
 
 add(
     "basic/delay-without-list",
-    "copycfd -D50 a.txt",
+    "cpfd -D50 a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_text(c, fb(A)),
@@ -706,7 +706,7 @@ add(
 
 add(
     "basic/list-delay-200",
-    "copycfd -D 200 -l a.txt b.txt third.md",
+    "cpfd -D 200 -l a.txt b.txt third.md",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -722,7 +722,7 @@ add(
 
 add(
     "basic/list-delay-max",
-    "copycfd -D 3600000 -l a.txt b.txt",
+    "cpfd -D 3600000 -l a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -737,50 +737,50 @@ add(
 
 add(
     "basic/nul",
-    "copycfd -0 a.txt b.txt",
+    "cpfd -0 a.txt b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A) + b"\0" + fb(B) + b"\0")),
 )
 
 add(
     "basic/line",
-    "copycfd -L a.txt b.txt",
+    "cpfd -L a.txt b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([A, B], trailing=True))),
 )
 
 add(
     "basic/format-0-L",
-    "copycfd -0 -L a.txt b.txt",
+    "cpfd -0 -L a.txt b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([A, B], trailing=True))),
 )
 
 add(
     "basic/format-L-0",
-    "copycfd -L -0 a.txt b.txt",
+    "cpfd -L -0 a.txt b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A) + b"\0" + fb(B) + b"\0")),
 )
 
 add(
     "basic/p-only",
-    "copycfd -p",
+    "cpfd -p",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(LOGICAL_LINK))),
     cwd=LOGICAL_LINK,
 )
 
 add(
     "basic/p-position",
-    "copycfd a.txt -p b.txt",
+    "cpfd a.txt -p b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([A, BASIC, B]))),
 )
 
 add(
     "basic/p-repeat",
-    "copycfd -p -p a.txt",
+    "cpfd -p -p a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([BASIC, A]))),
 )
 
 add(
     "basic/p-x",
-    "copycfd -p -x a.txt",
+    "cpfd -p -x a.txt",
     lambda c: (
         expect(c, 0, joined([BASIC, A], trailing=True), b""),
         xclip_text(c, joined([BASIC, A])),
@@ -789,7 +789,7 @@ add(
 
 add(
     "basic/p-logical",
-    "copycfd -p sub/file.txt",
+    "cpfd -p sub/file.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_text(c, joined([LOGICAL_LINK, LOGICAL_FILE_REAL])),
@@ -799,7 +799,7 @@ add(
 
 add(
     "basic/list-p",
-    "copycfd -l -p a.txt",
+    "cpfd -l -p a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -823,7 +823,7 @@ def pipe(data: bytes, cmd: str) -> str:
 
 add(
     "stdin/lines",
-    pipe(STDIN_INPUT, "copycfd -"),
+    pipe(STDIN_INPUT, "cpfd -"),
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_text(c, joined(STDIN_PATHS)),
@@ -833,7 +833,7 @@ add(
 
 add(
     "stdin/x",
-    pipe(STDIN_INPUT, "copycfd -x -"),
+    pipe(STDIN_INPUT, "cpfd -x -"),
     lambda c: (
         expect(c, 0, joined(STDIN_PATHS, trailing=True), b""),
         xclip_text(c, joined(STDIN_PATHS)),
@@ -843,7 +843,7 @@ add(
 
 add(
     "stdin/p",
-    pipe(STDIN_INPUT, "copycfd -p -"),
+    pipe(STDIN_INPUT, "cpfd -p -"),
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_text(c, joined([STDIN_DIR] + STDIN_PATHS)),
@@ -853,14 +853,14 @@ add(
 
 add(
     "stdin/empty",
-    "copycfd - < /dev/null",
+    "cpfd - < /dev/null",
     lambda c: (expect(c, 0, b"", b""), c.calls([])),
     cwd=STDIN_DIR,
 )
 
 add(
     "stdin/empty-preserves-clipboard",
-    "copycfd beta.txt\ncopycfd - < /dev/null",
+    "cpfd beta.txt\ncpfd - < /dev/null",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_text(c, fb(os.path.realpath(os.path.join(STDIN_DIR, "beta.txt")))),
@@ -870,7 +870,7 @@ add(
 
 add(
     "stdin/blank-lines",
-    pipe(b"\n\n", "copycfd -"),
+    pipe(b"\n\n", "cpfd -"),
     lambda c: (expect(c, 0, b"", b""), c.calls([])),
     cwd=STDIN_DIR,
 )
@@ -884,21 +884,21 @@ DASH_EXPECTED = [fs_path(DASH_DIR, n) for n in ["-v", "-x", "-f", "--"]]
 
 add(
     "options/dashdash-literal",
-    "copycfd -- -v -x -f --",
+    "cpfd -- -v -x -f --",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined(DASH_EXPECTED))),
     cwd=DASH_DIR,
 )
 
 add(
     "options/dashdash-f-plain",
-    "copycfd -- -f",
+    "cpfd -- -f",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(fs_path(DASH_DIR, "-f")))),
     cwd=DASH_DIR,
 )
 
 add(
     "options/dashdash-uri-f",
-    "copycfd -f -- -f",
+    "cpfd -f -- -f",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, uri_crlf(fs_path(DASH_DIR, "-f"))),
@@ -908,7 +908,7 @@ add(
 
 add(
     "options/dashdash-D",
-    "copycfd -- -D",
+    "cpfd -- -D",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_text(c, fb(fs_path(DASH_DIR, "-D"))),
@@ -918,40 +918,40 @@ add(
 
 add(
     "options/delay-invalid-attached",
-    "copycfd -D5x -l a.txt",
+    "cpfd -D5x -l a.txt",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage on bad attached delay", c.result.out, b"Usage: copycfd"),
+        c.contains("usage on bad attached delay", c.result.out, b"Usage: cpfd"),
         c.calls([]),
     ),
 )
 
 add(
     "options/delay-invalid-separate",
-    "copycfd -D nope -l a.txt",
+    "cpfd -D nope -l a.txt",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage on bad separate delay", c.result.out, b"Usage: copycfd"),
+        c.contains("usage on bad separate delay", c.result.out, b"Usage: cpfd"),
         c.calls([]),
     ),
 )
 
 add(
     "options/delay-missing",
-    "copycfd -D",
+    "cpfd -D",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage on missing delay", c.result.out, b"Usage: copycfd"),
+        c.contains("usage on missing delay", c.result.out, b"Usage: cpfd"),
         c.calls([]),
     ),
 )
 
 add(
     "options/delay-too-large",
-    "copycfd -D 3600001 -l a.txt",
+    "cpfd -D 3600001 -l a.txt",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage on too-large delay", c.result.out, b"Usage: copycfd"),
+        c.contains("usage on too-large delay", c.result.out, b"Usage: cpfd"),
         c.calls([]),
         c.sleeps([]),
     ),
@@ -959,10 +959,10 @@ add(
 
 add(
     "options/delay-overflow",
-    "copycfd -D 9223372036854775808 -l a.txt",
+    "cpfd -D 9223372036854775808 -l a.txt",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage on overflowing delay", c.result.out, b"Usage: copycfd"),
+        c.contains("usage on overflowing delay", c.result.out, b"Usage: cpfd"),
         c.calls([]),
         c.sleeps([]),
     ),
@@ -970,20 +970,20 @@ add(
 
 add(
     "options/delay-negative",
-    "copycfd -D -1 -l a.txt",
+    "cpfd -D -1 -l a.txt",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage on negative delay", c.result.out, b"Usage: copycfd"),
+        c.contains("usage on negative delay", c.result.out, b"Usage: cpfd"),
         c.calls([]),
     ),
 )
 
 add(
     "options/help",
-    "copycfd -h",
+    "cpfd -h",
     lambda c: (
         expect(c, 0, None, b""),
-        c.contains("help mentions usage", c.result.out, b"Usage: copycfd"),
+        c.contains("help mentions usage", c.result.out, b"Usage: cpfd"),
         c.contains("help mentions -f", c.result.out, b"-f"),
         c.contains("help mentions text/uri-list", c.result.out, b"text/uri-list"),
         c.contains("help mentions -D", c.result.out, b"-D"),
@@ -996,10 +996,10 @@ add(
 
 add(
     "options/unknown-short",
-    "copycfd -Q",
+    "cpfd -Q",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage printed on unknown option", c.result.out, b"Usage: copycfd"),
+        c.contains("usage printed on unknown option", c.result.out, b"Usage: cpfd"),
         c.calls([]),
     ),
     cwd=BASIC,
@@ -1007,10 +1007,10 @@ add(
 
 add(
     "options/unknown-long",
-    "copycfd --bogus",
+    "cpfd --bogus",
     lambda c: (
         expect(c, 1, None, b""),
-        c.contains("usage printed on unknown long option", c.result.out, b"Usage: copycfd"),
+        c.contains("usage printed on unknown long option", c.result.out, b"Usage: cpfd"),
         c.calls([]),
     ),
     cwd=BASIC,
@@ -1018,7 +1018,7 @@ add(
 
 add(
     "options/combo-v-e",
-    "copycfd -v -e a.txt ghost-one",
+    "cpfd -v -e a.txt ghost-one",
     lambda c: (
         expect(c, 1, b"", None),
         c.contains("stderr names missing path", c.result.err, b"ghost-one"),
@@ -1028,7 +1028,7 @@ add(
 
 add(
     "options/combo-v-0",
-    "copycfd -v -0 a.txt ghost-one",
+    "cpfd -v -0 a.txt ghost-one",
     lambda c: (
         expect(c, 0, b"", None),
         check_missing(c, ["ghost-one"]),
@@ -1038,7 +1038,7 @@ add(
 
 add(
     "options/combo-x-0",
-    "copycfd -x -0 a.txt b.txt",
+    "cpfd -x -0 a.txt b.txt",
     lambda c: (
         expect(c, 0, fb(A) + b"\0" + fb(B) + b"\0", b""),
         xclip_text(c, fb(A) + b"\0" + fb(B) + b"\0"),
@@ -1047,7 +1047,7 @@ add(
 
 add(
     "options/combo-x-L",
-    "copycfd -x -L a.txt b.txt",
+    "cpfd -x -L a.txt b.txt",
     lambda c: (
         expect(c, 0, joined([A, B], trailing=True), b""),
         xclip_text(c, joined([A, B], trailing=True)),
@@ -1056,7 +1056,7 @@ add(
 
 add(
     "options/combo-l-x-L",
-    "copycfd -l -x -L a.txt b.txt",
+    "cpfd -l -x -L a.txt b.txt",
     lambda c: (
         expect(c, 0, joined([A, B], trailing=True), b""),
         c.calls(
@@ -1070,14 +1070,14 @@ add(
 
 add(
     "options/combo-e-valid",
-    "copycfd -e -v a.txt b.txt",
+    "cpfd -e -v a.txt b.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, joined([A, B]))),
 )
 
 ALL_STDIN_PATHS = [STDIN_DIR] + STDIN_PATHS
 add(
     "options/kitchen-sink-text",
-    pipe(STDIN_INPUT, "copycfd -v -e -x -l -0 -p -"),
+    pipe(STDIN_INPUT, "cpfd -v -e -x -l -0 -p -"),
     lambda c: (
         expect(c, 0, b"".join(fb(p) + b"\0" for p in ALL_STDIN_PATHS), b""),
         c.calls(
@@ -1095,7 +1095,7 @@ add(
 # no backend / unknown method / auto detection
 # ---------------------------------------------------------------------------
 
-NO_TOOL_MSG = b"copycfd: no clipboard tool found (need xclip, xsel, wl-copy or tmux)\n"
+NO_TOOL_MSG = b"cpfd: no clipboard tool found (need xclip, xsel, wl-copy or tmux)\n"
 
 
 def check_no_tool(c: Checks) -> None:
@@ -1106,7 +1106,7 @@ def check_no_tool(c: Checks) -> None:
 
 add(
     "backend/no-tool-file",
-    "copycfd a.txt",
+    "cpfd a.txt",
     check_no_tool,
     method=None,
     bin_dir=NONE_BIN,
@@ -1114,7 +1114,7 @@ add(
 
 add(
     "backend/no-tool-noargs",
-    "copycfd",
+    "cpfd",
     check_no_tool,
     method=None,
     bin_dir=NONE_BIN,
@@ -1122,7 +1122,7 @@ add(
 
 add(
     "backend/no-tool-list",
-    "copycfd -l a.txt b.txt",
+    "cpfd -l a.txt b.txt",
     check_no_tool,
     method=None,
     bin_dir=NONE_BIN,
@@ -1130,7 +1130,7 @@ add(
 
 add(
     "backend/no-tool-only-missing",
-    "copycfd ghost-one",
+    "cpfd ghost-one",
     lambda c: (expect(c, 0, b"", b""), c.calls([])),
     method=None,
     bin_dir=NONE_BIN,
@@ -1138,9 +1138,9 @@ add(
 
 add(
     "backend/unknown-method",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (
-        expect(c, 1, b"", b"copycfd: unknown clipboard method: bogus\n"),
+        expect(c, 1, b"", b"cpfd: unknown clipboard method: bogus\n"),
         c.calls([]),
     ),
     method="bogus",
@@ -1148,7 +1148,7 @@ add(
 
 add(
     "backend/detect-xclip",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A))),
     method=None,
     display=":0",
@@ -1156,7 +1156,7 @@ add(
 
 add(
     "backend/detect-none-without-display",
-    "copycfd a.txt",
+    "cpfd a.txt",
     check_no_tool,
     method=None,
     display=None,
@@ -1164,7 +1164,7 @@ add(
 
 add(
     "backend/detect-xsel",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "xsel", XSEL_ARGV, fb(A))),
     method=None,
     display=":0",
@@ -1173,7 +1173,7 @@ add(
 
 add(
     "backend/detect-tmux",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "tmux", TMUX_ARGV, fb(A))),
     method=None,
     display=":0",
@@ -1183,7 +1183,7 @@ add(
 
 add(
     "backend/detect-wl-copy",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "wl-copy", WL_TEXT_ARGV, fb(A))),
     method=None,
     display=":0",
@@ -1193,28 +1193,28 @@ add(
 
 add(
     "backend/xcc-text",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "xclip", XCLIP_TEXT_ARGV, fb(A))),
     method="xcc",
 )
 
 add(
     "backend/xsc-text",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "xsel", XSEL_ARGV, fb(A))),
     method="xsc",
 )
 
 add(
     "backend/tmux-text",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "tmux", TMUX_ARGV, fb(A))),
     method="tmux",
 )
 
 add(
     "backend/wlc-text",
-    "copycfd a.txt",
+    "cpfd a.txt",
     lambda c: (expect(c, 0, b"", b""), one(c, "wl-copy", WL_TEXT_ARGV, fb(A))),
     method="wlc",
 )
@@ -1230,12 +1230,12 @@ def check_uri_single(c: Checks) -> None:
     xclip_uri(c, uri_crlf(A))
 
 
-add("uri/single-file", "copycfd -f a.txt", check_uri_single)
+add("uri/single-file", "cpfd -f a.txt", check_uri_single)
 
 URI_MULTI = [A, B, DIR1]
 add(
     "uri/multiple-files",
-    "copycfd -f a.txt b.txt dir1",
+    "cpfd -f a.txt b.txt dir1",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, b"".join(uri_crlf(p) for p in URI_MULTI)),
@@ -1244,20 +1244,20 @@ add(
 
 add(
     "uri/noargs-physical",
-    "copycfd -f",
+    "cpfd -f",
     lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(BASIC))),
 )
 
 add(
     "uri/noargs-logical-pwd",
-    "copycfd -f",
+    "cpfd -f",
     lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(LOGICAL_LINK))),
     cwd=LOGICAL_LINK,
 )
 
 add(
     "uri/p-position",
-    "copycfd -f -p sub/file.txt",
+    "cpfd -f -p sub/file.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, uri_crlf(LOGICAL_LINK) + uri_crlf(LOGICAL_FILE_REAL)),
@@ -1267,7 +1267,7 @@ add(
 
 add(
     "uri/p-after-file",
-    "copycfd -f sub/file.txt -p",
+    "cpfd -f sub/file.txt -p",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, uri_crlf(LOGICAL_FILE_REAL) + uri_crlf(LOGICAL_LINK)),
@@ -1277,7 +1277,7 @@ add(
 
 add(
     "uri/p-repeat",
-    "copycfd -f -p -p sub/file.txt",
+    "cpfd -f -p -p sub/file.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, uri_crlf(LOGICAL_LINK) + uri_crlf(LOGICAL_FILE_REAL)),
@@ -1287,7 +1287,7 @@ add(
 
 add(
     "uri/stdin",
-    pipe(STDIN_INPUT, "copycfd -f -"),
+    pipe(STDIN_INPUT, "cpfd -f -"),
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, b"".join(uri_crlf(p) for p in STDIN_PATHS)),
@@ -1297,7 +1297,7 @@ add(
 
 add(
     "uri/missing-v",
-    "copycfd -f -v a.txt ghost-one",
+    "cpfd -f -v a.txt ghost-one",
     lambda c: (
         expect(c, 0, b"", None),
         check_missing(c, ["ghost-one"]),
@@ -1307,13 +1307,13 @@ add(
 
 add(
     "uri/missing-e",
-    "copycfd -f -e a.txt ghost-one",
+    "cpfd -f -e a.txt ghost-one",
     lambda c: (expect(c, 1, b"", b""), c.calls([])),
 )
 
 add(
     "uri/e-v-valid",
-    "copycfd -f -e -v a.txt b.txt",
+    "cpfd -f -e -v a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, uri_crlf(A) + uri_crlf(B)),
@@ -1322,7 +1322,7 @@ add(
 
 add(
     "uri/x",
-    "copycfd -f -x a.txt b.txt",
+    "cpfd -f -x a.txt b.txt",
     lambda c: (
         expect(c, 0, uri_crlf(A) + uri_crlf(B), b""),
         xclip_uri(c, uri_crlf(A) + uri_crlf(B)),
@@ -1331,7 +1331,7 @@ add(
 
 add(
     "uri/list",
-    "copycfd -f -l a.txt b.txt",
+    "cpfd -f -l a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -1345,31 +1345,31 @@ add(
 
 add(
     "uri/format-f-0",
-    "copycfd -f -0 a.txt",
+    "cpfd -f -0 a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A) + b"\0")),
 )
 
 add(
     "uri/format-0-f",
-    "copycfd -0 -f a.txt",
+    "cpfd -0 -f a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(A))),
 )
 
 add(
     "uri/format-f-L",
-    "copycfd -f -L a.txt",
+    "cpfd -f -L a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(A) + b"\n")),
 )
 
 add(
     "uri/format-L-f",
-    "copycfd -L -f a.txt",
+    "cpfd -L -f a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(A))),
 )
 
 add(
     "uri/wlc-format-f-0",
-    "copycfd -f -0 a.txt",
+    "cpfd -f -0 a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         one(c, "wl-copy", WL_TEXT_ARGV, fb(A) + b"\0"),
@@ -1379,7 +1379,7 @@ add(
 
 add(
     "uri/wlc-format-0-f",
-    "copycfd -0 -f a.txt",
+    "cpfd -0 -f a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         one(c, "wl-copy", WL_URI_ARGV, uri_crlf(A)),
@@ -1389,14 +1389,14 @@ add(
 
 add(
     "uri/backend-xcc-mime",
-    "copycfd -f a.txt",
+    "cpfd -f a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(A))),
     method="xcc",
 )
 
 add(
     "uri/backend-xsc-no-mime",
-    "copycfd -f a.txt",
+    "cpfd -f a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         one(c, "xsel", XSEL_ARGV, uri_crlf(A)),
@@ -1406,7 +1406,7 @@ add(
 
 add(
     "uri/backend-tmux-no-mime",
-    "copycfd -f a.txt",
+    "cpfd -f a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         one(c, "tmux", TMUX_ARGV, uri_crlf(A)),
@@ -1416,7 +1416,7 @@ add(
 
 add(
     "uri/backend-wlc-mime",
-    "copycfd -f a.txt",
+    "cpfd -f a.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         one(c, "wl-copy", WL_URI_ARGV, uri_crlf(A)),
@@ -1427,7 +1427,7 @@ add(
 ALL_STDIN_URI = [uri_crlf(p) for p in [STDIN_DIR] + STDIN_PATHS]
 add(
     "uri/kitchen-sink",
-    pipe(STDIN_INPUT, "copycfd -f -v -e -x -l -p -"),
+    pipe(STDIN_INPUT, "cpfd -f -v -e -x -l -p -"),
     lambda c: (
         expect(c, 0, b"".join(ALL_STDIN_URI), b""),
         c.calls(
@@ -1442,7 +1442,7 @@ add(
 
 ALL_URI_PATHS = URI_PATHS + [URI_DIR_PATH]
 ALL_URI_EXPECTED = b"".join(uri_crlf(p) for p in ALL_URI_PATHS)
-ALL_URI_CMD = "copycfd -f -- " + " ".join(shlex.quote(n) for n in URI_NAMES + [URI_DIR_NAME])
+ALL_URI_CMD = "cpfd -f -- " + " ".join(shlex.quote(n) for n in URI_NAMES + [URI_DIR_NAME])
 
 
 def check_encoding_all(c: Checks) -> None:
@@ -1457,7 +1457,7 @@ for _name in ["with space", "hash#tag", "percent%sign", "single'quote", "é-acce
     _path = fs_path(URI_DIR, _name)
     add(
         "uri/encoding-" + _name.replace(" ", "_").replace("#", "hash").replace("%", "pct").replace("'", "squote"),
-        "copycfd -f -- " + shlex.quote(_name),
+        "cpfd -f -- " + shlex.quote(_name),
         (lambda p: lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(p))))(_path),
         cwd=URI_DIR,
     )
@@ -1469,14 +1469,14 @@ for _name in ["with space", "hash#tag", "percent%sign", "single'quote", "é-acce
 
 add(
     "set-u/f",
-    "copycfd -f a.txt",
+    "cpfd -f a.txt",
     lambda c: (expect(c, 0, b"", b""), xclip_uri(c, uri_crlf(A))),
     set_u=True,
 )
 
 add(
     "set-u/l-f",
-    "copycfd -l -f a.txt b.txt",
+    "cpfd -l -f a.txt b.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         c.calls(
@@ -1491,7 +1491,7 @@ add(
 
 add(
     "set-u/p-f",
-    "copycfd -p -f sub/file.txt",
+    "cpfd -p -f sub/file.txt",
     lambda c: (
         expect(c, 0, b"", b""),
         xclip_uri(c, uri_crlf(LOGICAL_LINK) + uri_crlf(LOGICAL_FILE_REAL)),
@@ -1502,7 +1502,7 @@ add(
 
 add(
     "set-u/stdin-empty",
-    "copycfd - < /dev/null",
+    "cpfd - < /dev/null",
     lambda c: (expect(c, 0, b"", b""), c.calls([])),
     cwd=STDIN_DIR,
     set_u=True,
@@ -1510,7 +1510,7 @@ add(
 
 add(
     "set-u/noargs",
-    "copycfd",
+    "cpfd",
     lambda c: (expect(c, 0, b"", b""), xclip_text(c, fb(BASIC))),
     set_u=True,
 )
@@ -1581,7 +1581,7 @@ def main() -> int:
     failed_cases = total_cases - passed_cases
 
     lines = []
-    lines.append("copycfd contract test report")
+    lines.append("cpfd contract test report")
     lines.append("plugin: " + PLUGIN)
     lines.append("plugin sha256 before: " + digest_before)
     lines.append("plugin sha256 after:  " + digest_after)

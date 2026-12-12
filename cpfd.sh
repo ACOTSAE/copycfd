@@ -5,28 +5,28 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-# copycfd.sh - copy the current file and directory paths to the clipboard.
+# cpfd.sh - copy the current file and directory paths to the clipboard.
 # Author: acotsae <acotsae@outlook.com>
-# Date:   2026-11-22
+# Date:   2026-12-12
 #
 # Bash and zsh compatible. Load it from your shell rc:
-#     source /path/to/copycfd.sh
+#     source /path/to/cpfd.sh
 # then run:
-#     copycfd                # copy $PWD
-#     copycfd FILE...        # copy the absolute path of each existing FILE
-#     copycfd -v FILE...     # report missing files on stderr
-#     copycfd -e FILE...     # stop at the first missing file (clipboard untouched)
-#     copycfd -x FILE...     # also print the copied paths to stdout
-#     copycfd -l FILE...     # one clipboard item per path (best effort;
+#     cpfd                # copy $PWD
+#     cpfd FILE...        # copy the absolute path of each existing FILE
+#     cpfd -v FILE...     # report missing files on stderr
+#     cpfd -e FILE...     # stop at the first missing file (clipboard untouched)
+#     cpfd -x FILE...     # also print the copied paths to stdout
+#     cpfd -l FILE...     # one clipboard item per path (best effort;
 #                            #   this option is not reliable)
-#     copycfd -D MS FILE...  # delay between -l writes in milliseconds (default 50)
-#     copycfd -0 FILE...     # NUL-terminate every copied path
-#     copycfd -L FILE...     # newline-terminate every copied path
-#     copycfd -f FILE...     # send a text/uri-list (file:// URIs)
-#     command | copycfd -    # copy file names read from stdin (one per line)
-#     copycfd -p FILE...     # also copy $PWD
-#     copycfd -h             # show this help
-#     copycfd -- -e          # copy a file literally named -e
+#     cpfd -D MS FILE...  # delay between -l writes in milliseconds (default 50)
+#     cpfd -0 FILE...     # NUL-terminate every copied path
+#     cpfd -L FILE...     # newline-terminate every copied path
+#     cpfd -f FILE...     # send a text/uri-list (file:// URIs)
+#     command | cpfd -    # copy file names read from stdin (one per line)
+#     cpfd -p FILE...     # also copy $PWD
+#     cpfd -h             # show this help
+#     cpfd -- -e          # copy a file literally named -e
 #
 # Without -0/-L/-f, multiple paths are newline-separated without a trailing
 # newline. -0, -L and -f select the output format; the last one given wins.
@@ -39,24 +39,24 @@
 # writes. -D sets the delay between -l writes in milliseconds (default 50);
 # both "-D 50" and "-D50" are accepted. -D has no effect without -l.
 #
-# The clipboard backend is taken from $COPYCFD_CLIPBOARD_METHOD (xcc, xsc,
+# The clipboard backend is taken from $CPFD_CLIPBOARD_METHOD (xcc, xsc,
 # tmux, wlc). If that variable is not set, it is detected once here, in the
 # same order as the zshrc snippet: xclip, xsel, tmux, wl-copy.
 
-if [[ -z ${COPYCFD_CLIPBOARD_METHOD:-} ]]; then
+if [[ -z ${CPFD_CLIPBOARD_METHOD:-} ]]; then
     if [[ -n ${DISPLAY:-} ]] && command -v xclip >/dev/null 2>&1; then
-        COPYCFD_CLIPBOARD_METHOD=xcc
+        CPFD_CLIPBOARD_METHOD=xcc
     elif [[ -n ${DISPLAY:-} ]] && command -v xsel >/dev/null 2>&1; then
-        COPYCFD_CLIPBOARD_METHOD=xsc
+        CPFD_CLIPBOARD_METHOD=xsc
     elif [[ -n ${TMUX:-} ]] && command -v tmux >/dev/null 2>&1; then
-        COPYCFD_CLIPBOARD_METHOD=tmux
+        CPFD_CLIPBOARD_METHOD=tmux
     elif [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v wl-copy >/dev/null 2>&1; then
-        COPYCFD_CLIPBOARD_METHOD=wlc
+        CPFD_CLIPBOARD_METHOD=wlc
     fi
-    export COPYCFD_CLIPBOARD_METHOD
+    export CPFD_CLIPBOARD_METHOD
 fi
 
-_copycfd_set_xcc() {
+_cpfd_set_xcc() {
     if [[ -n ${1:-} ]]; then
         xclip -selection clipboard -t "$1"
     else
@@ -64,10 +64,10 @@ _copycfd_set_xcc() {
     fi
 }
 
-_copycfd_set_xsc()  { xsel --clipboard --input; }
-_copycfd_set_tmux() { tmux load-buffer -; }
+_cpfd_set_xsc()  { xsel --clipboard --input; }
+_cpfd_set_tmux() { tmux load-buffer -; }
 
-_copycfd_set_wlc() {
+_cpfd_set_wlc() {
     if [[ -n ${1:-} ]]; then
         wl-copy --type "$1"
     else
@@ -75,23 +75,23 @@ _copycfd_set_wlc() {
     fi
 }
 
-_copycfd_set() {
-    "_copycfd_set_$1" "${2:-}"
+_cpfd_set() {
+    "_cpfd_set_$1" "${2:-}"
 }
 
-_copycfd_check() {
+_cpfd_check() {
     if [[ -z ${1:-} ]]; then
-        printf 'copycfd: no clipboard tool found (need xclip, xsel, wl-copy or tmux)\n' >&2
+        printf 'cpfd: no clipboard tool found (need xclip, xsel, wl-copy or tmux)\n' >&2
         return 1
     fi
-    if ! command -v "_copycfd_set_$1" >/dev/null 2>&1; then
-        printf 'copycfd: unknown clipboard method: %s\n' "$1" >&2
+    if ! command -v "_cpfd_set_$1" >/dev/null 2>&1; then
+        printf 'cpfd: unknown clipboard method: %s\n' "$1" >&2
         return 1
     fi
 }
 
 # Print one absolute path as a percent-encoded file:// URI.
-_copycfd_uri() {
+_cpfd_uri() {
     local LC_ALL=C
     local s=$1
     local i c hex out=
@@ -105,16 +105,16 @@ _copycfd_uri() {
     printf 'file://%s' "$out"
 }
 
-_copycfd_emit_path() {
+_cpfd_emit_path() {
     if [[ $1 == uri ]]; then
-        _copycfd_uri "$2"
+        _cpfd_uri "$2"
     else
         printf '%s' "$2"
     fi
 }
 
 # Emit all paths as one clipboard payload.
-_copycfd_emit_all() {
+_cpfd_emit_all() {
     local mode=$1
     shift
     local p first=1
@@ -124,7 +124,7 @@ _copycfd_emit_all() {
         elif [[ $mode == text ]]; then
             printf '\n'
         fi
-        _copycfd_emit_path "$mode" "$p"
+        _cpfd_emit_path "$mode" "$p"
         case $mode in
             nul) printf '\0' ;;
             uri) printf '\r\n' ;;
@@ -134,8 +134,8 @@ _copycfd_emit_all() {
 }
 
 # Emit one path as a single clipboard item (for -l).
-_copycfd_emit_one() {
-    _copycfd_emit_path "$1" "$2"
+_cpfd_emit_one() {
+    _cpfd_emit_path "$1" "$2"
     case $1 in
         nul) printf '\0' ;;
         uri) printf '\r\n' ;;
@@ -144,12 +144,12 @@ _copycfd_emit_one() {
 }
 
 # Emit all copied paths on stdout (for -x).
-_copycfd_print_all() {
+_cpfd_print_all() {
     local mode=$1
     shift
     local p
     for p in "$@"; do
-        _copycfd_emit_path "$mode" "$p"
+        _cpfd_emit_path "$mode" "$p"
         case $mode in
             nul) printf '\0' ;;
             uri) printf '\r\n' ;;
@@ -158,9 +158,9 @@ _copycfd_print_all() {
     done
 }
 
-_copycfd_usage() {
+_cpfd_usage() {
     printf '%s\n' \
-        'Usage: copycfd [OPTION]... [FILE]...' \
+        'Usage: cpfd [OPTION]... [FILE]...' \
         '' \
         'Copy the current working directory, or the absolute paths of FILEs, to' \
         'the clipboard. Missing FILEs are skipped unless -e is given.' \
@@ -185,11 +185,11 @@ _copycfd_usage() {
         'newline. If several of -0, -L and -f are given, the last one wins.' \
         '-D only affects -l. -l is best effort and can silently lose entries.' \
         '' \
-        "Clipboard backend: \$COPYCFD_CLIPBOARD_METHOD = xcc, xsc, tmux or wlc" \
+        "Clipboard backend: \$CPFD_CLIPBOARD_METHOD = xcc, xsc, tmux or wlc" \
         '(detected from xclip, xsel, tmux or wl-copy when unset).'
 }
 
-_copycfd_parse_delay() {
+_cpfd_parse_delay() {
     local value=$1
     local max_ms=3600000
     local ms
@@ -209,14 +209,14 @@ _copycfd_parse_delay() {
     printf '%s' "$ms"
 }
 
-copycfd() {
+cpfd() {
     local verbose=0 fail_on_missing=0 print_paths=0 parse_options=1
     local list_items=0 mode=text have_files=0 pwd_added=0
     local delay_ms=50
     local delay_seconds=''
     local first_item=0
     local arg abs rc name mime=
-    local method="${COPYCFD_CLIPBOARD_METHOD:-}"
+    local method="${CPFD_CLIPBOARD_METHOD:-}"
     local -a files
     local -a paths
 
@@ -242,18 +242,18 @@ copycfd() {
             -f) mode=uri ;;
             -D)
                 if (( $# == 0 )); then
-                    _copycfd_usage
+                    _cpfd_usage
                     return 1
                 fi
-                if ! delay_ms=$(_copycfd_parse_delay "$1"); then
-                    _copycfd_usage
+                if ! delay_ms=$(_cpfd_parse_delay "$1"); then
+                    _cpfd_usage
                     return 1
                 fi
                 shift
                 ;;
             -D?*)
-                if ! delay_ms=$(_copycfd_parse_delay "${arg#-D}"); then
-                    _copycfd_usage
+                if ! delay_ms=$(_cpfd_parse_delay "${arg#-D}"); then
+                    _cpfd_usage
                     return 1
                 fi
                 ;;
@@ -264,7 +264,7 @@ copycfd() {
                 fi
                 have_files=1
                 ;;
-            -h) _copycfd_usage; return 0 ;;
+            -h) _cpfd_usage; return 0 ;;
             --) parse_options=0 ;;
             -)
                 have_files=1
@@ -276,7 +276,7 @@ copycfd() {
                     name=
                 done
                 ;;
-            -?*) _copycfd_usage; return 1 ;;
+            -?*) _cpfd_usage; return 1 ;;
             *) files+=("$arg"); have_files=1 ;;
         esac
     done
@@ -291,7 +291,7 @@ copycfd() {
         for arg in "${files[@]}"; do
             if [[ ! -e $arg ]]; then
                 if (( verbose )); then
-                    printf 'copycfd: %s: No such file or directory\n' "$arg" >&2
+                    printf 'cpfd: %s: No such file or directory\n' "$arg" >&2
                 fi
                 if (( fail_on_missing )); then
                     return 1
@@ -312,7 +312,7 @@ copycfd() {
         fi
     fi
 
-    _copycfd_check "$method" || return 1
+    _cpfd_check "$method" || return 1
 
     if [[ $mode == uri ]]; then
         mime=text/uri-list
@@ -326,19 +326,19 @@ copycfd() {
                 command sleep "$delay_seconds"
             fi
             first_item=0
-            _copycfd_emit_one "$mode" "$arg" | _copycfd_set "$method" "$mime" || rc=1
+            _cpfd_emit_one "$mode" "$arg" | _cpfd_set "$method" "$mime" || rc=1
         done
         (( rc == 0 )) || return 1
     else
-        _copycfd_emit_all "$mode" "${paths[@]}" | _copycfd_set "$method" "$mime" || return
+        _cpfd_emit_all "$mode" "${paths[@]}" | _cpfd_set "$method" "$mime" || return
     fi
 
     if (( print_paths )); then
-        _copycfd_print_all "$mode" "${paths[@]}"
+        _cpfd_print_all "$mode" "${paths[@]}"
     fi
 }
 
-_copycfd_is_sourced() {
+_cpfd_is_sourced() {
     if [[ -n ${ZSH_VERSION:-} ]]; then
         [[ ${ZSH_EVAL_CONTEXT:-} == *:file* ]]
     else
@@ -346,7 +346,7 @@ _copycfd_is_sourced() {
     fi
 }
 
-if ! _copycfd_is_sourced; then
-    copycfd "$@"
+if ! _cpfd_is_sourced; then
+    cpfd "$@"
     exit $?
 fi

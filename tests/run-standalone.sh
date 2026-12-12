@@ -5,7 +5,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-# Standalone-mode tests for copycfd.sh.
+# Standalone-mode tests for cpfd.sh.
 #
 # The clipboard backends are fakes in a private temporary directory, so the
 # real clipboard is never touched.
@@ -13,7 +13,7 @@
 set -u
 
 test_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-plugin=$(CDPATH= cd -- "$test_dir/.." && pwd)/copycfd.sh
+plugin=$(CDPATH= cd -- "$test_dir/.." && pwd)/cpfd.sh
 bash_path=$(command -v bash || true)
 zsh_path=$(command -v zsh || true)
 
@@ -125,7 +125,7 @@ run_source() { # shell_path args...
     shift
     reset_cap
     (cd "$work" && env -i HOME="$HOME" PATH="$bin" CAPTURE="$cap" DISPLAY=:0 \
-        "$shell_path" -c 'source "$1"; shift; copycfd "$@"' _ "$plugin" "$@" \
+        "$shell_path" -c 'source "$1"; shift; cpfd "$@"' _ "$plugin" "$@" \
         </dev/null >"$outf" 2>"$errf")
     rc=$?
 }
@@ -135,7 +135,7 @@ run_source_with_args_check() { # shell_path
     shift
     reset_cap
     (cd "$work" && env -i HOME="$HOME" PATH="$bin" CAPTURE="$cap" DISPLAY=:0 \
-        "$shell_path" -c 'source "$1" a.txt; command -v copycfd >/dev/null' _ "$plugin" \
+        "$shell_path" -c 'source "$1" a.txt; command -v cpfd >/dev/null' _ "$plugin" \
         </dev/null >"$outf" 2>"$errf")
     rc=$?
 }
@@ -167,7 +167,7 @@ expect_item "direct: -f percent-encoding" 1 "file://${sp// /%20}"$'\r\n'
 run_direct "$bin" /dev/null -h
 expect_rc "direct: -h rc" 0
 expect_calls "direct: -h no call" 0
-if grep -qF 'Usage: copycfd' "$outf"; then ok "direct: -h usage"; else bad "direct: -h usage"; fi
+if grep -qF 'Usage: cpfd' "$outf"; then ok "direct: -h usage"; else bad "direct: -h usage"; fi
 
 run_direct "$bin" /dev/null -e a.txt missing
 expect_rc "direct: -e rc" 1
@@ -214,7 +214,7 @@ run_direct "$bin" /dev/null -D nope -l a.txt
 expect_rc "direct: bad -D rc" 1
 expect_calls "direct: bad -D no call" 0
 expect_sleeps "direct: bad -D no sleep" "$tmp/sleep-none"
-if grep -qF 'Usage: copycfd' "$outf"; then ok "direct: bad -D usage"; else bad "direct: bad -D usage"; fi
+if grep -qF 'Usage: cpfd' "$outf"; then ok "direct: bad -D usage"; else bad "direct: bad -D usage"; fi
 
 run_direct "$bin" /dev/null -D 3600001 -l a.txt
 expect_rc "direct: too-large -D rc" 1
@@ -232,7 +232,7 @@ expect_out "direct: -x stdout" "$tmp/expected"
 run_direct "$bin" /dev/null -q
 expect_rc "direct: unknown option rc" 1
 expect_calls "direct: unknown option no call" 0
-if grep -qF 'Usage: copycfd' "$outf"; then ok "direct: unknown usage"; else bad "direct: unknown usage"; fi
+if grep -qF 'Usage: cpfd' "$outf"; then ok "direct: unknown usage"; else bad "direct: unknown usage"; fi
 
 printf 'a.txt\nb.txt\n' > "$tmp/stdin-files"
 run_direct "$bin" "$tmp/stdin-files" -
